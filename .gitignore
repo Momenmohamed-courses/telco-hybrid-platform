@@ -1,0 +1,23 @@
+cat > .gitignore << 'EOF'
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets (only .env.example is committed)
+.env
+
+# Generated data (the pipeline recreates it)
+data/bronze/
+data/silver/
+data/checkpoints/
+
+# Logs
+logs/
+EOF
+git status
