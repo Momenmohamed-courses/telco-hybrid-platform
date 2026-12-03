@@ -1,0 +1,41 @@
+{
+  "selected_by": {
+    "filter_mutual_information": [
+      "autopay",
+      "tenure_months",
+      "age",
+      "days_since_last_activity",
+      "monthly_fee"
+    ],
+    "wrapper_rfe": [
+      "tenure_months",
+      "monthly_fee",
+      "autopay",
+      "avg_daily_minutes",
+      "late_payments_30d"
+    ],
+    "embedded_l1": [
+      "tenure_months",
+      "monthly_fee",
+      "autopay",
+      "late_payments_30d"
+    ]
+  },
+  "votes": {
+    "age": 1,
+    "tenure_months": 3,
+    "monthly_fee": 3,
+    "autopay": 3,
+    "avg_daily_minutes": 1,
+    "avg_daily_data_gb": 0,
+    "support_calls_30d": 0,
+    "late_payments_30d": 2,
+    "days_since_last_activity": 1
+  },
+  "final_numeric_features": [
+    "tenure_months",
+    "monthly_fee",
+    "autopay",
+    "late_payments_30d"
+  ]
+}
