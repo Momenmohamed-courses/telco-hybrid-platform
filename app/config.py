@@ -8,6 +8,7 @@ ROOT = Path(os.getenv("PROJECT_DIR", Path(__file__).resolve().parents[1]))
 
 # Data folders
 SOURCE_DIR = ROOT / "data" / "source"
+BRONZE_DIR = ROOT / "data" / "bronze"
 
 # Model files
 MODEL_PATH = ROOT / "artifacts" / "churn_model.joblib"
