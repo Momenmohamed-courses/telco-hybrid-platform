@@ -3,5 +3,6 @@ name = "telco-hybrid-platform"
 version = "0.1.0"
 requires-python = ">=3.12"
 dependencies = [
-    "pandas>=3.1.2",
+    "pandas<3",
+    "pyspark>=4.3.0",
 ]
