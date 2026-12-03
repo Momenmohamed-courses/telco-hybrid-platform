@@ -27,4 +27,12 @@ with DAG(
         bash_command="cd /opt/project && python -m spark.batch_etl {{ ds }}",
     )
 
-    validate_source >> copy_to_bronze >> batch_etl
+    dbt_build = BashOperator(
+        task_id="dbt_build",
+        bash_command=(
+            "cd /opt/project && /opt/airflow/dbt-venv/bin/dbt build "
+            "--project-dir dbt/telco --profiles-dir dbt/telco"
+        ),
+    )
+
+    validate_source >> copy_to_bronze >> batch_etl >> dbt_build

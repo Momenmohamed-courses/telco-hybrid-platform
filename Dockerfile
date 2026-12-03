@@ -11,3 +11,7 @@ ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 # Add the one package our tasks need
 RUN pip install --no-cache-dir pyspark==4.3.0
+
+# dbt in its own virtualenv, so its packages can't clash with Airflow's
+RUN python -m venv /opt/airflow/dbt-venv \
+    && /opt/airflow/dbt-venv/bin/pip install --no-cache-dir dbt-postgres==1.11.0
