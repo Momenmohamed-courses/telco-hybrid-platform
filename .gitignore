@@ -21,3 +21,5 @@ data/checkpoints/
 logs/
 EOF
 git status
+# dbt build output
+target/

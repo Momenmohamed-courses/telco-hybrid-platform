@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: customer_churn_features
+    description: "Gold: one row per customer with the 12 model features and the churn label."
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: snapshot_date
+        data_tests: [not_null]
+      - name: region
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Cairo", "Alex", "Delta", "UpperEgypt"]
+      - name: avg_daily_minutes
+        data_tests: [not_null]
+      - name: support_calls_30d
+        data_tests: [not_null]
+      - name: days_since_last_activity
+        data_tests: [not_null]
+      - name: churned
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1]

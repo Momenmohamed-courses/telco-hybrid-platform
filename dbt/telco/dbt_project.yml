@@ -1,0 +1,12 @@
+name: telco
+version: "1.0.0"
+profile: telco
+
+model-paths: ["models"]
+
+models:
+  telco:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
