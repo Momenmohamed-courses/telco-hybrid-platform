@@ -4,16 +4,18 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from app.config import BRONZE_DIR, SILVER_DIR
+from spark.load_raw import load_raw
 
 REGIONS = ["Cairo", "Alex", "Delta", "UpperEgypt"]
 PLAN_TYPES = ["Basic", "Plus", "Premium"]
 CONTRACT_TYPES = ["Monthly", "Annual"]
 
 def create_spark() -> SparkSession:
-    """Start a local Spark session."""
+    """Start a local Spark session that can write to PostgreSQL."""
     return (
         SparkSession.builder.appName("telco-batch-etl")
         .master("local[*]")
+        .config("spark.jars.packages", "org.postgresql:postgresql:42.7.4")
         .getOrCreate()
     )
 
@@ -133,8 +135,13 @@ def build_silver(spark: SparkSession, run_date: str) -> dict[str, int]:
 if __name__ == "__main__":
     import sys
 
+    run_date = sys.argv[1]
     spark = create_spark()
-    counts = build_silver(spark, sys.argv[1])
+    silver_counts = build_silver(spark, run_date)
+    raw_counts = load_raw(spark, run_date)
     spark.stop()
-    for folder, count in counts.items():
-        print(f"{folder}: {count:,} rows")
+
+    for name, count in silver_counts.items():
+        print(f"silver {name}: {count:,} rows")
+    for name, count in raw_counts.items():
+        print(f"{name}: {count:,} rows")
