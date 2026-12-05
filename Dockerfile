@@ -10,7 +10,7 @@ ENV JAVA_HOME=/opt/java/openjdk
 ENV PATH="${JAVA_HOME}/bin:${PATH}"
 
 # Add the one package our tasks need
-RUN pip install --no-cache-dir pyspark==4.3.0
+RUN pip install --no-cache-dir pyspark==4.3.0 scikit-learn==1.9.1
 
 # dbt in its own virtualenv, so its packages can't clash with Airflow's
 RUN python -m venv /opt/airflow/dbt-venv \

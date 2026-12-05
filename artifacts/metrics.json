@@ -1,6 +1,6 @@
 {
-  "model_version": "v20261203-221615",
-  "trained_at": "2026-12-03T22:16:15.543214+00:00",
+  "model_version": "v20261205-081200",
+  "trained_at": "2026-12-05T08:12:00.040867+00:00",
   "features_used": [
     "region",
     "plan_type",
