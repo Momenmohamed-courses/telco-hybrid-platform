@@ -5,6 +5,7 @@ requires-python = ">=3.12"
 dependencies = [
     "dbt-postgres>=1.11.0",
     "joblib>=1.6.0",
+    "kafka-python>=3.0.13",
     "pandas<3",
     "psycopg2-binary>=2.9.13",
     "pyspark>=4.3.0",
