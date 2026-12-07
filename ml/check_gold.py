@@ -29,7 +29,6 @@ def find_gold_problems(gold: pd.DataFrame) -> list[str]:
     return problems
 
 
-
 def main() -> int:
     """Load Gold, check it, print the result. Return 0 if ready, 1 if not."""
     gold = load_gold()

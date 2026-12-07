@@ -20,6 +20,7 @@ def select_by_filter(features: pd.DataFrame, label: pd.Series) -> list[str]:
     ranking = pd.Series(scores, index=features.columns).sort_values(ascending=False)
     return list(ranking.index[:FEATURES_TO_KEEP])
 
+
 def select_by_wrapper(features: pd.DataFrame, label: pd.Series) -> list[str]:
     """Wrapper: train a model again and again, dropping the weakest feature each round."""
     scaled = StandardScaler().fit_transform(features)
@@ -31,12 +32,10 @@ def select_by_wrapper(features: pd.DataFrame, label: pd.Series) -> list[str]:
 def select_by_embedded(features: pd.DataFrame, label: pd.Series) -> list[str]:
     """Embedded: L1 Logistic Regression pushes useless features' weights to exactly 0."""
     scaled = StandardScaler().fit_transform(features)
-    model = LogisticRegression(
-        l1_ratio=1.0, solver="liblinear", C=0.001, class_weight="balanced"
-    )
+    model = LogisticRegression(l1_ratio=1.0, solver="liblinear", C=0.001, class_weight="balanced")
     model.fit(scaled, label)
     weights = model.coef_[0]
-    return [name for name, weight in zip(features.columns, weights) if weight != 0]
+    return [name for name, weight in zip(features.columns, weights, strict=True) if weight != 0]
 
 
 def load_training_numbers() -> tuple[pd.DataFrame, pd.Series]:
@@ -46,7 +45,6 @@ def load_training_numbers() -> tuple[pd.DataFrame, pd.Series]:
     train_features, test_features, train_label, test_label = split_train_test(features, label)
     return train_features[NUMERIC], train_label
 
- 
 
 def count_votes(selected_by: dict[str, list[str]]) -> dict[str, int]:
     """For each number column, count how many methods picked it (0 to 3)."""

@@ -30,12 +30,14 @@ CREATE TABLE IF NOT EXISTS raw.daily_activity (
 );
 """
 
+
 def create_tables() -> None:
     """Create the raw tables if they don't exist yet."""
     connection = connect_db()
     with connection, connection.cursor() as cursor:
         cursor.execute(CREATE_TABLES_SQL)
     connection.close()
+
 
 def write_to_postgres(table: DataFrame, table_name: str, mode: str) -> None:
     """Write a Spark table into PostgreSQL. mode is "append" or "overwrite"."""
@@ -51,6 +53,7 @@ def write_to_postgres(table: DataFrame, table_name: str, mode: str) -> None:
         .save()
     )
 
+
 def load_customers(spark: SparkSession, run_date: str) -> int:
     """Replace raw.customers with this date's profile snapshot. Return the row count."""
     path = SILVER_DIR / "customers" / f"date={run_date}"
@@ -59,6 +62,7 @@ def load_customers(spark: SparkSession, run_date: str) -> int:
     write_to_postgres(customers, "raw.customers", mode="overwrite")
     return customers.count()
 
+
 def load_activity(spark: SparkSession, run_date: str) -> int:
     """Replace this date's rows in raw.daily_activity. Return the row count."""
     path = SILVER_DIR / "activity" / f"date={run_date}"
@@ -66,13 +70,12 @@ def load_activity(spark: SparkSession, run_date: str) -> int:
 
     connection = connect_db()
     with connection, connection.cursor() as cursor:
-        cursor.execute(
-            "DELETE FROM raw.daily_activity WHERE activity_date = %s", (run_date,)
-        )
+        cursor.execute("DELETE FROM raw.daily_activity WHERE activity_date = %s", (run_date,))
     connection.close()
 
     write_to_postgres(activity, "raw.daily_activity", mode="append")
     return activity.count()
+
 
 def load_raw(spark: SparkSession, run_date: str) -> dict[str, int]:
     """Create the raw tables if needed, then load one date. Return the row counts."""

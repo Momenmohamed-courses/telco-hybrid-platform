@@ -35,7 +35,6 @@ def build_model(numeric: list[str]) -> Pipeline:
     return Pipeline([("preprocess", preprocess), ("classifier", classifier)])
 
 
-
 def evaluate(model: Pipeline, features: pd.DataFrame, label: pd.Series) -> dict[str, float]:
     """Score the model on data it has never seen."""
     predicted = model.predict(features)

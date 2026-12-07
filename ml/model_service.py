@@ -20,7 +20,6 @@ def risk_level(probability: float) -> str:
     return "Low"
 
 
-
 @lru_cache(maxsize=1)
 def load_model() -> dict:
     """Load the model file once. Later calls reuse the same loaded model."""

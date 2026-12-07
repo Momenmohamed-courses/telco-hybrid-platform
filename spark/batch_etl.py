@@ -10,6 +10,7 @@ REGIONS = ["Cairo", "Alex", "Delta", "UpperEgypt"]
 PLAN_TYPES = ["Basic", "Plus", "Premium"]
 CONTRACT_TYPES = ["Monthly", "Annual"]
 
+
 def create_spark() -> SparkSession:
     """Start a local Spark session that can write to PostgreSQL."""
     return (
@@ -19,10 +20,12 @@ def create_spark() -> SparkSession:
         .getOrCreate()
     )
 
+
 def read_bronze_csv(spark: SparkSession, folder: str, run_date: str) -> DataFrame:
     """Read one date's Bronze CSV, keeping every column as text."""
     path = BRONZE_DIR / folder / f"date={run_date}"
     return spark.read.csv(str(path), header=True)
+
 
 def convert_activity_types(raw: DataFrame) -> DataFrame:
     """Turn the text columns into numbers and dates. Bad values become empty."""
@@ -35,6 +38,7 @@ def convert_activity_types(raw: DataFrame) -> DataFrame:
         F.col("support_call").try_cast("int").alias("support_call"),
         F.col("late_payment").try_cast("int").alias("late_payment"),
     )
+
 
 def add_reject_reason(activity: DataFrame) -> DataFrame:
     """Add a reject_reason column. It stays empty when the row is good."""
@@ -53,6 +57,7 @@ def add_reject_reason(activity: DataFrame) -> DataFrame:
     )
     return activity.withColumn("reject_reason", reason)
 
+
 def convert_customer_types(raw: DataFrame) -> DataFrame:
     """Turn the profile text columns into numbers. Bad values become empty."""
     return raw.select(
@@ -66,6 +71,7 @@ def convert_customer_types(raw: DataFrame) -> DataFrame:
         F.col("autopay").try_cast("int").alias("autopay"),
         F.col("churned").try_cast("int").alias("churned"),
     )
+
 
 def add_customer_reject_reason(customers: DataFrame) -> DataFrame:
     """Add a reject_reason column. It stays empty when the row is good."""
@@ -90,6 +96,7 @@ def add_customer_reject_reason(customers: DataFrame) -> DataFrame:
     )
     return customers.withColumn("reject_reason", reason)
 
+
 def split_rows(checked: DataFrame, unique_key: str) -> tuple[DataFrame, DataFrame]:
     """Return (clean rows, rejected rows). Clean rows keep one row per unique_key."""
     clean = (
@@ -100,10 +107,12 @@ def split_rows(checked: DataFrame, unique_key: str) -> tuple[DataFrame, DataFram
     rejected = checked.filter(F.col("reject_reason").isNotNull())
     return clean, rejected
 
+
 def write_parquet(table: DataFrame, folder: str, run_date: str) -> None:
     """Save one date's table in Silver as Parquet, replacing an older run."""
     path = SILVER_DIR / folder / f"date={run_date}"
     table.write.mode("overwrite").parquet(str(path))
+
 
 def build_silver(spark: SparkSession, run_date: str) -> dict[str, int]:
     """Clean one date's Bronze files into Silver. Return the row counts."""
@@ -123,7 +132,8 @@ def build_silver(spark: SparkSession, run_date: str) -> dict[str, int]:
     }
     for folder, table in tables.items():
         write_parquet(table, folder, run_date)
-    return {folder: table.count() for folder, table in tables.items()}    
+    return {folder: table.count() for folder, table in tables.items()}
+
 
 if __name__ == "__main__":
     import sys

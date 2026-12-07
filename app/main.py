@@ -1,13 +1,15 @@
 """Churn API: on-demand predictions and stored scores."""
 
-from ml.fresh_features import load_fresh_features
-import pandas as pd
-from fastapi import FastAPI, HTTPException
 from datetime import datetime, timezone
+
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Query
+
 from app.config import connect_db
 from app.schemas import CustomerFeatures, PredictionResponse, StoredPrediction
+from ml.fresh_features import load_fresh_features
 from ml.model_service import load_model, predict
-from fastapi import FastAPI, HTTPException, Query
+
 app = FastAPI(title="Telco Churn API")
 
 
@@ -29,7 +31,6 @@ def predict_one(customer: CustomerFeatures) -> PredictionResponse:
     )
 
 
-
 def fetch_rows(sql: str, params: tuple) -> list[dict]:
     """Run a SELECT and return each row as a dictionary (column name -> value)."""
     connection = connect_db()
@@ -37,7 +38,7 @@ def fetch_rows(sql: str, params: tuple) -> list[dict]:
         with connection.cursor() as cursor:
             cursor.execute(sql, params)
             column_names = [column.name for column in cursor.description]
-            return [dict(zip(column_names, row)) for row in cursor.fetchall()]
+            return [dict(zip(column_names, row, strict=True)) for row in cursor.fetchall()]
     finally:
         connection.close()
 
@@ -50,7 +51,6 @@ def recent_predictions(limit: int = Query(default=20, ge=1, le=500)) -> list[dic
         "FROM serving.predictions ORDER BY updated_at DESC LIMIT %s",
         (limit,),
     )
-
 
 
 @app.get("/customers/{customer_id}/risk", response_model=StoredPrediction)

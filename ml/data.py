@@ -1,9 +1,9 @@
 """Load the Gold table from PostgreSQL into pandas."""
 
 import pandas as pd
+from sklearn.model_selection import train_test_split
 
 from app.config import FEATURES, connect_db
-from sklearn.model_selection import train_test_split
 
 GOLD_TABLE = "analytics.customer_churn_features"
 LABEL = "churned"

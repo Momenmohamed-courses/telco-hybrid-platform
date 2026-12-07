@@ -13,6 +13,7 @@ def copy_file(source_file: Path, target_folder: Path) -> Path:
     shutil.copy2(source_file, target_file)
     return target_file
 
+
 def copy_to_bronze(run_date: str) -> list[Path]:
     """Copy the profiles file and the activity file for run_date into Bronze."""
     activity_file = SOURCE_DIR / f"activity_{run_date}.csv"
@@ -24,6 +25,7 @@ def copy_to_bronze(run_date: str) -> list[Path]:
         copy_file(profiles_file, BRONZE_DIR / "customer_profiles" / f"date={run_date}"),
         copy_file(activity_file, BRONZE_DIR / "activity" / f"date={run_date}"),
     ]
+
 
 if __name__ == "__main__":
     import sys

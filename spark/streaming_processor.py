@@ -101,8 +101,6 @@ def write_batch(batch: DataFrame, batch_id: int) -> None:
     print(f"batch {batch_id}: stored {len(rows)} events")
 
 
-
-
 def run_stream() -> None:
     """Read Kafka forever, and write each micro-batch to raw.live_events."""
     create_live_events_table()

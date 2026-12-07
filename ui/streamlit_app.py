@@ -96,6 +96,8 @@ if submitted:
         if response.status_code == 200:
             result = response.json()
             show_box = RISK_BOX[result["risk_level"]]
-            show_box(f"{result['risk_level']} risk: {result['churn_probability']:.0%} chance of churn")
+            show_box(
+                f"{result['risk_level']} risk: {result['churn_probability']:.0%} chance of churn"
+            )
         else:
             st.warning(f"The API rejected the input: {response.text}")

@@ -1,18 +1,15 @@
 """Scoring worker: combine Gold with recent live events, score with the model, store results."""
 
+import argparse
+import time
 from datetime import datetime, timezone
 
 import pandas as pd
 from psycopg2.extras import execute_values
 
 from app.config import connect_db
-from ml.model_service import predict
-
-import argparse
-import time
 from ml.fresh_features import load_fresh_features
-
-
+from ml.model_service import predict
 
 CREATE_PREDICTIONS_SQL = """
 CREATE TABLE IF NOT EXISTS serving.predictions (
@@ -36,7 +33,6 @@ ON CONFLICT (customer_id) DO UPDATE SET
 """
 
 
-
 def save_predictions(customer_ids: pd.Series, predictions: pd.DataFrame) -> None:
     """Create the table if needed, then upsert one row per customer."""
     updated_at = datetime.now(timezone.utc)
@@ -44,7 +40,7 @@ def save_predictions(customer_ids: pd.Series, predictions: pd.DataFrame) -> None
 
     rows = []
     for customer_id, probability, risk in zip(
-        customer_ids, predictions["churn_probability"], predictions["risk_level"]
+        customer_ids, predictions["churn_probability"], predictions["risk_level"], strict=True
     ):
         rows.append((int(customer_id), float(probability), risk, model_version, updated_at))
 
@@ -55,7 +51,6 @@ def save_predictions(customer_ids: pd.Series, predictions: pd.DataFrame) -> None
     connection.close()
 
 
-
 def score_customers(customer_ids: list[int] | None = None) -> int:
     """Score customers with fresh features and store the results. Return how many were scored."""
     features = load_fresh_features(customer_ids)
@@ -64,7 +59,6 @@ def score_customers(customer_ids: list[int] | None = None) -> int:
     predictions = predict(features)
     save_predictions(features["customer_id"], predictions)
     return len(features)
-
 
 
 NEW_EVENTS_SQL = """
@@ -83,7 +77,6 @@ def customers_with_new_events(since: datetime) -> list[int]:
             return [row[0] for row in cursor.fetchall()]
     finally:
         connection.close()
-
 
 
 def run_loop(pause_seconds: float) -> None:
@@ -108,4 +101,4 @@ if __name__ == "__main__":
     if args.all:
         print(f"scored {score_customers():,} customers")
     else:
-        run_loop(args.pause)        
+        run_loop(args.pause)

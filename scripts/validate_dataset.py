@@ -34,12 +34,14 @@ ACTIVITY_COLUMNS = [
     "late_payment",
 ]
 
+
 def check_columns(file_name: str, table: pd.DataFrame, expected: list[str]) -> list[str]:
     """Return a problem if the table's columns are not exactly the expected ones."""
     actual = list(table.columns)
     if actual != expected:
         return [f"{file_name}: expected columns {expected}, got {actual}"]
     return []
+
 
 def check_profiles(profiles: pd.DataFrame) -> list[str]:
     """Return problems found in the customer profiles table."""
@@ -50,6 +52,7 @@ def check_profiles(profiles: pd.DataFrame) -> list[str]:
     if duplicate_count > 0:
         problems.append(f"{PROFILES_FILE}: {duplicate_count} duplicate customer_id values")
     return problems
+
 
 def check_activity_file(
     file_name: str, activity: pd.DataFrame, known_customers: set[int]
@@ -68,6 +71,7 @@ def check_activity_file(
     if unknown_count > 0:
         problems.append(f"{file_name}: {unknown_count} rows with unknown customer_id")
     return problems
+
 
 def run_all_checks() -> list[str]:
     """Read every source file, run all checks, and return the problems found."""
@@ -100,6 +104,7 @@ def run_all_checks() -> list[str]:
             problems.append(f"{duplicate_count} duplicate event_id values across activity files")
     return problems
 
+
 def main() -> int:
     """Print the result of all checks. Return 0 if everything passed, 1 if not."""
     problems = run_all_checks()
@@ -110,6 +115,7 @@ def main() -> int:
         return 1
     print("\n all checks passed")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
