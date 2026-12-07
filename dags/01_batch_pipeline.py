@@ -35,4 +35,9 @@ with DAG(
         ),
     )
 
-    validate_source >> copy_to_bronze >> batch_etl >> dbt_build
+    score_customers = BashOperator(
+        task_id="score_customers",
+        bash_command="cd /opt/project && python -m workers.scoring_worker --all",
+    )
+
+    validate_source >> copy_to_bronze >> batch_etl >> dbt_build >> score_customers
