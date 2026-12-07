@@ -108,6 +108,43 @@ services:
     volumes:
       - ./:/opt/project
 
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.serving
+    image: telco-serving:latest
+    container_name: telco-api
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PROJECT_DIR: /opt/project
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-telco}
+      POSTGRES_USER: ${POSTGRES_USER:-demo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./artifacts:/opt/project/artifacts:ro
+
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile.serving
+    image: telco-serving:latest
+    container_name: telco-ui
+    command: streamlit run ui/streamlit_app.py --server.address 0.0.0.0 --server.port 8501
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
 volumes:
   postgres_data:
   kafka_data:

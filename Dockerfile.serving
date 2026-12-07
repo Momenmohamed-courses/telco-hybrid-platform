@@ -1,0 +1,23 @@
+FROM python:3.12-slim
+
+# Only what the API and UI need, pinned to the versions tested on the Mac.
+# scikit-learn, pandas and joblib must match training, so the saved model loads exactly the same.
+RUN pip install --no-cache-dir \
+    fastapi==0.165.2 \
+    "uvicorn[standard]==0.55.0" \
+    streamlit==1.68.0 \
+    requests==2.34.2 \
+    pandas==2.3.3 \
+    scikit-learn==1.9.1 \
+    joblib==1.6.0 \
+    psycopg2-binary==2.9.13
+
+# Copy only the code the API and UI use
+WORKDIR /opt/project
+COPY app/ app/
+COPY ml/ ml/
+COPY ui/ ui/
+
+# Never run as root
+RUN useradd --create-home appuser
+USER appuser
