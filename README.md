@@ -22,9 +22,8 @@ trained model, and serves the results through a **FastAPI** service and a **Stre
 8. [Model results](#8-model-results)
 9. [Tests, code quality, CI](#9-tests-code-quality-ci)
 10. [Known limitations and future work](#10-known-limitations-and-future-work)
-11. [Troubleshooting (lessons learned)](#11-troubleshooting-lessons-learned)
-12. [Project structure](#12-project-structure)
-13. [Evidence](#13-evidence)
+11. [Project structure](#12-project-structure)
+
 
 ---
 
