@@ -55,6 +55,7 @@ JDBC_URL = f"jdbc:postgresql://{POSTGRES_HOST}:{POSTGRES_PORT}/{POSTGRES_DB}"
 # Kafka settings
 KAFKA_BOOTSTRAP_SERVERS = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
 KAFKA_TOPIC = "telco.activity.raw"
+CHECKPOINT_DIR = ROOT / "data" / "checkpoints"
 
 def connect_db():
     """Open a PostgreSQL connection using the settings above."""
